@@ -8,14 +8,14 @@ import java.util.Scanner;
  * @author Jacob Whitney
  */
 
-public class Interface {
+public class Interface implements EntityUtil {
     // Attributes
     private ToDoList list;
     private static final Scanner sc = new Scanner(System.in);
 
     // Constructors
     public Interface() {
-        list = new ToDoList();
+        list = EntityUtil.getToDoItemsFromDb();
         printStart();
     }
 
@@ -60,24 +60,32 @@ public class Interface {
                 case "a":
                     System.out.print("Describe your new to-do item: ");
                     String desc = sc.nextLine();
-                    list.addItem(desc);
+                    ToDoItem newItem = new ToDoItem(desc);
+                    if (EntityUtil.addItemToDb(newItem)) {
+                        list.addItem(newItem);
+                    } else {
+                        System.out.println("> Item could not be added to the list");
+                    }
+
                     printStart();
                     break;
                 case "d":
                     if ( list.getSize() > 0 ) {
                         System.out.print("Enter the ID of the to-do item to delete: ");
                         String id = sc.nextLine();
-                        int intId = 0;
+                        Long longId = 0L;
                         try {
-                            intId = Integer.parseInt(id);
+                            longId = (long) Integer.parseInt(id);
                         } catch (NumberFormatException e) {
                             System.out.println("> Not a valid ID");
                             printStart();
                             break;
                         }
 
-                        if (!list.deleteItem(intId)) {
-                            System.out.println("> Item not found");
+                        if (EntityUtil.deleteItemFromDb(longId)) {
+                            list.deleteItem(longId);
+                        } else {
+                            System.out.println("> Item could not be deleted from the list");
                         }
                         printStart();
                         break;
@@ -88,6 +96,7 @@ public class Interface {
                     }
 
                 case "q":
+                    EntityUtil.closeTransactionManager();
                     System.out.println("Goodbye!");
                     System.exit(0);
                 default:

@@ -41,9 +41,7 @@ public class ToDoList {
      * addItem
      * Adds a to-do item to the list
      */
-    public void addItem(String desc) {
-        int id = getNewId();
-        ToDoItem item = new ToDoItem(id, desc);
+    public void addItem(ToDoItem item) {
         list.add(item);
     }
 
@@ -51,8 +49,8 @@ public class ToDoList {
      * getNewId
      * Gets new to-do item ID number that is unique in the list
      */
-    public int getNewId() {
-        int highestId = 0;
+    public Long getNewId() {
+        Long highestId = 0L;
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).getId() > highestId) {
                 highestId = list.get(i).getId();
@@ -65,7 +63,7 @@ public class ToDoList {
      * deleteItem
      * Deletes a to-do time from the list
      */
-    public boolean deleteItem(int id) {
+    public boolean deleteItem(Long id) {
         boolean found = false;
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).getId() == id) {
